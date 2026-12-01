@@ -1,0 +1,27 @@
+class Solution {
+public:
+    vector<int> sortedSquares(vector<int>& nums) {
+        int n = nums.size();
+        int left = 0;
+        int right = n-1;
+        int pos = n-1;
+        vector<int> ans(n);
+
+        while(left <= right){
+            int l = nums[left] * nums[left];
+            int r = nums[right] * nums[right];
+
+            if( l > r){
+                ans[pos] = l;
+
+                left++;
+            }else{
+                ans[pos] = r;
+                right--;
+            }
+
+            pos--;
+        }
+        return ans;
+    }
+};
