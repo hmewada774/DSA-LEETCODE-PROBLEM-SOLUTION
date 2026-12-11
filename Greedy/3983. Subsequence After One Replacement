@@ -1,0 +1,73 @@
+// class Solution {
+// public:
+//     bool canMakeSubsequence(string s, string t) {
+        
+//     }
+// };
+
+
+
+
+class Solution {
+public:
+    bool canMakeSubsequence(string s, string t) {
+        int n = s.size();
+        int m = t.size();
+
+        if (n > m) return false;
+
+        vector<int> pre(n, -1);
+        vector<int> suf(n, -1);
+
+        // Prefix
+        int j = 0;
+
+        for (int i = 0; i < n; i++) {
+            while (j < m && s[i] != t[j])
+                j++;
+
+            if (j == m) break;
+
+            pre[i] = j++;
+        }
+
+        if (pre[n - 1] != -1)
+            return true;
+
+        // Suffix
+        j = m - 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+            while (j >= 0 && s[i] != t[j])
+                j--;
+
+            if (j < 0) break;
+
+            suf[i] = j--;
+        }
+
+        // Important edge case
+        if (n == 1)
+            return true;
+
+        // Replace first character
+        if (suf[1] > 0)
+            return true;
+
+        // Replace last character
+        if (pre[n - 2] != -1 &&
+            pre[n - 2] < m - 1)
+            return true;
+
+        // Replace middle character
+        for (int i = 1; i < n - 1; i++) {
+            if (pre[i - 1] != -1 &&
+                suf[i + 1] != -1 &&
+                pre[i - 1] + 1 < suf[i + 1]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+};
