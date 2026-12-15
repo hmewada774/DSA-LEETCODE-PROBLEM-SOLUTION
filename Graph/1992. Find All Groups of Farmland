@@ -1,0 +1,51 @@
+class Solution {
+public:
+    void dfs(vector<vector<int>>& land, int r, int c,
+             int& maxRow, int& maxCol) {
+
+        int m = land.size();
+        int n = land[0].size();
+
+        if (r < 0 || c < 0 || r >= m || c >= n ||
+            land[r][c] == 0) {
+            return;
+        }
+
+        land[r][c] = 0; // Mark visited
+
+        maxRow = max(maxRow, r);
+        maxCol = max(maxCol, c);
+
+        dfs(land, r + 1, c, maxRow, maxCol);
+        dfs(land, r - 1, c, maxRow, maxCol);
+        dfs(land, r, c + 1, maxRow, maxCol);
+        dfs(land, r, c - 1, maxRow, maxCol);
+    }
+
+    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
+
+        int m = land.size();
+        int n = land[0].size();
+
+        vector<vector<int>> ans;
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+
+                if (land[i][j] == 1) {
+
+                    int maxRow = i;
+                    int maxCol = j;
+
+                    dfs(land, i, j, maxRow, maxCol);
+
+                    ans.push_back({
+                        i, j, maxRow, maxCol
+                    });
+                }
+            }
+        }
+
+        return ans;
+    }
+};
