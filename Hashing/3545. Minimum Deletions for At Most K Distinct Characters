@@ -1,0 +1,41 @@
+// class Solution {
+// public:
+//     int minDeletion(string s, int k) {
+        
+//     }
+// };
+
+
+
+class Solution {
+public:
+    int minDeletion(string s, int k) {
+
+        unordered_map<char, int> mp;
+
+        // Count frequency of each character
+        for (int i = 0; i < s.length(); i++) {
+            mp[s[i]]++;
+        }
+
+        // Store frequencies in vector
+        vector<int> freq;
+
+        for (auto it = mp.begin(); it != mp.end(); it++) {
+            freq.push_back(it->second);
+        }
+
+        // Sort frequencies in ascending order
+        sort(freq.begin(), freq.end());
+
+        int n = freq.size();
+        int deletions = 0;
+
+        // Remove least frequent characters
+        for (int i = 0; i < n - k; i++) {
+            deletions += freq[i];
+        }
+
+        return deletions;
+    }
+};
