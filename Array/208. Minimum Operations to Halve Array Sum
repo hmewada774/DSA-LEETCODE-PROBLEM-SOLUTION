@@ -1,0 +1,35 @@
+class Solution {
+public:
+    int halveArray(vector<int>& nums) {
+        priority_queue<double> pq;
+
+        int n = nums.size();
+        double sum = 0;
+
+        for(int i = 0; i<n; i++){
+            pq.push(nums[i]);
+            sum += nums[i];
+        }
+
+
+        double target = sum/2;
+        double reduced = 0;
+
+        int count = 0;
+
+        while(reduced < target){
+            double x = pq.top();
+            pq.pop();
+
+            double half = x/2;
+
+            reduced += half;
+            pq.push(half);
+
+            count++;
+
+        }
+
+        return count;
+    }
+};
