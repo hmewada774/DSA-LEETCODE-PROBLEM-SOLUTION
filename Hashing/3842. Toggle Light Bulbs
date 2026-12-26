@@ -16,3 +16,46 @@ public:
         return ans;
     }
 };
+
+
+
+//using unordered map 
+
+class Solution {
+public:
+    vector<int> toggleLightBulbs(vector<int>& bulbs) {
+        // unordered_set<int> st;
+
+        // for(int i = 0; i<bulbs.size(); i++){
+        //     if(st.find(bulbs[i]) != st.end()){
+        //         st.erase(bulbs[i]);
+        //     }
+        //     else{
+        //         st.insert(bulbs[i]);
+        //     }
+        // }
+        // vector<int> ans(st.begin(), st.end());
+        // sort(ans.begin(), ans.end());
+        // return ans;
+
+
+        unordered_map<int, int> mp;
+        int n = bulbs.size();
+        for(int i = 0; i<n; i++){
+            mp[bulbs[i]]++;
+        }
+
+        vector<int> ans;
+
+        for(int i = 0; i<n; i++){
+            if(mp[bulbs[i]] %2 == 1){
+                ans.push_back(bulbs[i]);
+                mp[bulbs[i]] = 0;
+            }
+        }
+
+        sort(ans.begin(), ans.end());
+
+        return ans;
+    }
+};
