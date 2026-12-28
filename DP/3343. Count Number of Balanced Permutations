@@ -1,0 +1,127 @@
+// class Solution {
+// public:
+//     int countBalancedPermutations(string num) {
+        
+//     }
+// };
+
+
+
+class Solution {
+public:
+    const int MOD = 1e9 + 7;
+
+    int countBalancedPermutations(string num) {
+        int n = num.size();
+
+        vector<int> cnt(10, 0);
+        int total = 0;
+
+        for (char c : num) {
+            int d = c - '0';
+            cnt[d]++;
+            total += d;
+        }
+
+        // Total sum must be even
+        if (total % 2 != 0) return 0;
+
+        int target = total / 2;
+
+        int E = (n + 1) / 2;
+        int O = n / 2;
+
+        // Precompute factorials
+        vector<long long> fact(n + 1);
+        vector<long long> invFact(n + 1);
+
+        fact[0] = 1;
+
+        for (int i = 1; i <= n; i++) {
+            fact[i] = fact[i - 1] * i % MOD;
+        }
+
+        auto power = [&](long long a, long long b) {
+            long long res = 1;
+
+            while (b > 0) {
+                if (b & 1)
+                    res = res * a % MOD;
+
+                a = a * a % MOD;
+                b >>= 1;
+            }
+
+            return res;
+        };
+
+        invFact[n] = power(fact[n], MOD - 2);
+
+        for (int i = n; i >= 1; i--) {
+            invFact[i - 1] = invFact[i] * i % MOD;
+        }
+
+        // Combination function
+        auto C = [&](int a, int b) -> long long {
+            if (b < 0 || b > a) return 0;
+
+            return fact[a] * invFact[b] % MOD
+                   * invFact[a - b] % MOD;
+        };
+
+        // dp[even positions filled][even sum]
+        vector<vector<long long>> dp(
+            E + 1, vector<long long>(target + 1, 0)
+        );
+
+        dp[0][0] = 1;
+
+        int processed = 0;
+
+        // Process digits from 0 to 9
+        for (int d = 0; d <= 9; d++) {
+
+            vector<vector<long long>> ndp(
+                E + 1, vector<long long>(target + 1, 0)
+            );
+
+            int c = cnt[d];
+
+            for (int e = 0; e <= E; e++) {
+                for (int s = 0; s <= target; s++) {
+
+                    if (dp[e][s] == 0) continue;
+
+                    // Number of copies placed in even positions
+                    for (int x = 0; x <= c; x++) {
+
+                        int newE = e + x;
+                        int newS = s + d * x;
+
+                        int oddUsed = processed - e;
+                        int oddTake = c - x;
+
+                        if (newE > E || newS > target)
+                            continue;
+
+                        if (oddUsed + oddTake > O)
+                            continue;
+
+                        long long ways =
+                            C(E - e, x) *
+                            C(O - oddUsed, oddTake) % MOD;
+
+                        ndp[newE][newS] =
+                            (ndp[newE][newS] +
+                             dp[e][s] * ways) % MOD;
+                    }
+                }
+            }
+
+            dp = ndp;
+            processed += c;
+        }
+
+        return dp[E][target];
+    }
+};
