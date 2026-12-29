@@ -1,0 +1,53 @@
+class Solution {
+public:
+    int maxProfit(int n, vector<vector<int>>& edges,
+                  vector<int>& score) {
+
+        int total = 1 << n;
+
+        vector<int> pre(n, 0);
+
+        // Build prerequisite masks
+        for (auto &e : edges) {
+            int u = e[0];
+            int v = e[1];
+
+            pre[v] |= (1 << u);
+        }
+
+        const long long NEG = LLONG_MIN / 2;
+
+        vector<long long> dp(total, NEG);
+
+        dp[0] = 0;
+
+        for (int mask = 0; mask < total; mask++) {
+
+            if (dp[mask] == NEG)
+                continue;
+
+            int pos = __builtin_popcount(mask) + 1;
+
+            // Try selecting every unprocessed node
+            for (int v = 0; v < n; v++) {
+
+                // Already processed
+                if (mask & (1 << v))
+                    continue;
+
+                // Prerequisites must be processed
+                if ((mask & pre[v]) != pre[v])
+                    continue;
+
+                int newMask = mask | (1 << v);
+
+                long long profit =
+                    dp[mask] + 1LL * score[v] * pos;
+
+                dp[newMask] = max(dp[newMask], profit);
+            }
+        }
+
+        return dp[total - 1];
+    }
+};
